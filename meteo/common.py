@@ -138,6 +138,9 @@ def write_nc(ds: xr.Dataset, path: Path, attrs: dict) -> Path:
     ds.attrs.update({"conventions": "lon [-180,180); lead in hours; winds and currents "
                                     "towards, wave directions coming from",
                      "box": json.dumps(BOX), **attrs})
+    for v in DIRECTIONS & set(keep):
+        # some sources give 360.0x for north: wrap into [0, 360) so the packed range check holds
+        ds[v] = ds[v] % 360.0
     enc = {}
     for v in keep:
         units, name, scale, offset = VARS[v]

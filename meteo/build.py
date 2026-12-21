@@ -24,7 +24,7 @@ from .common import manifest_entry
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset", choices=["era5", "era5_waves", "era5_sst", "era5_z500", "era5_synoptic", "ibtracs", "indices", "ascat", "gefs_reforecast", "gefs_reforecast_syn",
-                                        "gefs_oper", "gefs_ctl", "gfs_wave", "ecmwf_hres_wb2", "ecmwf_open",
+                                        "gefs_oper", "gefs_ctl", "gfs_wave", "gfs_det", "ecmwf_hres_wb2", "ecmwf_open",
                                         "cmems_phy_reanalysis", "cmems_phy_forecast",
                                         "cmems_wav_reanalysis"])
     ap.add_argument("--year", type=int, required=True)
@@ -56,6 +56,9 @@ def main():
     elif a.dataset == "gfs_wave":
         from .gfswave import build_month as gw
         files = gw(a.year, a.month, out, a.days)
+    elif a.dataset == "gfs_det":
+        from .gfs import build_month as gd
+        files = gd(a.year, a.month, out, a.days)
     elif a.dataset.startswith("cmems"):
         from .cmems import archive_forecast
         from .cmems import build_month as cm

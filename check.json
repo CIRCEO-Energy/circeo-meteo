@@ -1,0 +1,71 @@
+[
+ {
+  "file": "gfs_det_uv10_0p25_20240401.nc",
+  "MiB": 16.7,
+  "sizes": {
+   "init": 1,
+   "lead": 89,
+   "lat": 221,
+   "lon": 381
+  },
+  "vars": {
+   "u10": {
+    "nan": 0.0,
+    "min": -24.7,
+    "max": 37.94,
+    "mean": -0.14,
+    "empty_slices": "0/89",
+    "nan_in_fields": 0.0
+   },
+   "v10": {
+    "nan": 0.0,
+    "min": -24.09,
+    "max": 29.32,
+    "mean": -0.923,
+    "empty_slices": "0/89",
+    "nan_in_fields": 0.0
+   }
+  },
+  "fail": [],
+  "warn": [
+   "inits 1/4"
+  ],
+  "inits": "1/4",
+  "leads": "89/89",
+  "era5_u10": {
+   "lead0": {
+    "rmse": 1.448,
+    "bias": 0.118,
+    "corr": 0.976
+   },
+   "lead24": {
+    "rmse": 1.82,
+    "bias": 0.139,
+    "corr": 0.957
+   },
+   "lead120": {
+    "rmse": 3.723,
+    "bias": -0.002,
+    "corr": 0.826
+   }
+  },
+  "era5_v10": {
+   "lead0": {
+    "rmse": 1.324,
+    "bias": -0.128,
+    "corr": 0.971
+   },
+   "lead24": {
+    "rmse": 1.687,
+    "bias": -0.041,
+    "corr": 0.953
+   },
+   "lead120": {
+    "rmse": 3.636,
+    "bias": 0.141,
+    "corr": 0.78
+   }
+  },
+  "status": "WARN"
+ }
+]

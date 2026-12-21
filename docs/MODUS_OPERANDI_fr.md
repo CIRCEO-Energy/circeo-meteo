@@ -22,6 +22,7 @@
 | Vent, prévisions d'ensemble | ECMWF IFS ENS | 2023 → | 1°, 6-horaire jusqu'à 360 h, contrôle + 20 |
 | Vagues, prévisions | ECMWF WAM (HRES) | 2023 → | 0,25°, pas natifs jusqu'à 240 h |
 | Vagues, prévisions | NOAA GFS-Wave (WAVEWATCH III) | mars 2021 → | 0,25°, 00 UTC, pas natifs jusqu'à 240 h |
+| Vent, prévisions horaires | NOAA GFS déterministe | avril 2024 → | 0,25°, 4 runs par jour, horaire jusqu'à 72 h puis 3-horaire jusqu'à 120 h |
 | Courants + température, prévisions | Copernicus Marine (analyse & prévision) | à partir du premier jour d'archivage | 1/12°, horaire, 10 jours ; archivé chaque jour |
 
 **Pourquoi 30 ans d'ERA5** : une normale climatique fait 30 ans ; la variabilité interannuelle (NAO, blocages) demande 20 à 30 hivers indépendants. **Pourquoi plusieurs sources de prévision** : comparer et croiser ECMWF et NOAA, et séparer le niveau d'erreur actuel (années récentes) de sa structure (reforecast GEFS, même modèle sur 20 ans).
@@ -53,6 +54,7 @@
 | GEFS reforecast + opérationnel | 1,6 à 3,5 Mo par jour sur l'ancien domaine (environ ×2,7 sur le nouveau) | ≈ 40 Go |
 | ECMWF HRES / AIFS / vagues / ENS | 24 / ≈ 20 / 35 / ≈ 15 Mo par jour | ≈ 33 Go par an |
 | GFS-Wave | ≈ 18 Mo par jour | ≈ 6,5 Go par an |
+| GFS vent horaire (4 runs) | ≈ 67 Mo par jour | ≈ 24 Go par an |
 | **Total** | | **≈ 300 Go**, puis ≈ 45 Go par an |
 
 WAVERYS (≈ 2 Go par an) n'est pas lancé par défaut : il double ERA5 vagues ; à décider en S6 si la qualité des vagues devient un enjeu.

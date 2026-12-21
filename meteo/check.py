@@ -41,6 +41,9 @@ def expectations(name: str) -> dict:
             mem = {"gefs_oper": lambda: int(c["members"]) + 1, "gefs_ctl": lambda: 1}.get(
                 key, lambda: None)()
             return {"leads": expand_steps(c["leads_h"]), "runs": 1, "members": mem}
+    if name.startswith("gfs_det"):
+        c = D["gfs_det"]
+        return {"leads": expand_steps(c["leads_h"]), "runs": len(c["runs"]), "members": None}
     if name.startswith("gfs_wave"):
         c = D["gfs_wave"]
         return {"leads": expand_steps(c["steps"]), "runs": len(c["runs"]), "members": None}

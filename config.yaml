@@ -126,6 +126,16 @@ datasets:
     res: 0.5
     file: monthly
     release: gfs-wave-0p5-v2
+  gfs_det:
+    title: NOAA GFS deterministic (v16+), 10 m wind at native 0.25 deg, hourly steps to 72 h then 3-hourly to 120 h, 4 runs a day
+    source: s3://noaa-gfs-bdp-pds (gfs.<date>/<HH>/atmos/gfs.t<HH>z.pgrb2.0p25.f<FFF>)
+    licence: NOAA open data
+    years: [2024, 2026]      # S13: history from 2024-04 (period of the HORIZON real-forecast campaigns), then live
+    runs: [0, 6, 12, 18]
+    leads_h: [[0, 72, 1], [75, 120, 3]]
+    res: 0.25
+    file: daily
+    release: "gfs-det-uv10-0p25-{year}"
   cmems_phy_reanalysis:
     title: Copernicus Marine GLORYS12 reanalysis (GLOBAL_MULTIYEAR_PHY_001_030), daily, stored at 0.25 deg
     dataset_id: cmems_mod_glo_phy_my_0.083deg_P1D-m

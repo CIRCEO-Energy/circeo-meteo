@@ -5,7 +5,7 @@ For each product and each of the last ``--lookback`` days:
 * ``file: monthly`` products (ECMWF HRES/AIFS/waves, GEFS control, GFS-Wave): the current monthly
   file (downloaded beforehand into ``--dir``) is checked for the day's initialisations; missing
   ones are fetched and merged in (sorted, duplicates dropped) and the monthly file is rewritten;
-* ``file: daily`` products (ECMWF ENS, GEFS ensemble): the day's file is fetched only if it is not
+* ``file: daily`` products (ECMWF ENS, GEFS ensemble, GFS hourly): the day's file is fetched only if it is not
   already listed in ``--existing`` (asset names of the Releases).
 
 Touched/new files and their manifests are listed in ``<dir>/touched.txt`` for upload.
@@ -35,6 +35,8 @@ PRODUCTS = {
                  _D["gefs_ctl"].get("file", "monthly")),
     "gfs_wave": (f"gfs_wave_{res_tag(_D['gfs_wave']['res'])}", "gfswave",
                  tuple(_D["gfs_wave"]["runs"]), _D["gfs_wave"].get("file", "monthly")),
+    "gfs_det": (f"gfs_det_uv10_{res_tag(_D['gfs_det']['res'])}", "gfs",
+                tuple(_D["gfs_det"]["runs"]), _D["gfs_det"].get("file", "daily")),
 }
 
 
@@ -53,6 +55,9 @@ def fetch_day(product: str, day: pd.Timestamp, tmp: Path) -> list[Path]:
     if kind == "gfswave":
         from .gfswave import build_month as gw
         return gw(day.year, day.month, tmp, [day.day])
+    if kind == "gfs":
+        from .gfs import build_month as gd
+        return gd(day.year, day.month, tmp, [day.day])
     from .gefs import build_month
     return build_month(product.split("_")[1], day.year, day.month, tmp, [day.day])
 

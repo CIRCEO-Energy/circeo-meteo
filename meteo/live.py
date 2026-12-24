@@ -9,7 +9,13 @@ regridded like the monthly archive, and writes
 With --ens, also the latest AIFS-ENS 00/12 UTC run (0.5 deg, --members members): ecmwf_aifsens_live_uv10_0p5_<..>.nc
 Publication (workflow live.yml of circeo-meteo-forecasts): release ``ecmwf-aifs-live``, last --keep runs kept.
 
+With --product hres, instead: the latest ECMWF IFS HRES 00/12 UTC run (model ifs, stream oper), u10/v10 every 3 h
+to --max-step (72 h by default for this product), same box, grid and layout:
+ecmwf_hres_live_uv10_0p25_<YYYYMMDDHH>.nc and latest.json {"hres": {...}} (workflow live-hres.yml, release
+``ecmwf-hres-live``). HORIZON adds half its detail between the 6-hourly AIFS steps over the first day of the plan.
+
     python -m meteo.live --out live [--max-step 240] [--ens --members 50] [--known-init YYYYMMDDHH]
+    python -m meteo.live --product hres --out live [--known-init YYYYMMDDHH]
 
 Mirrors (same layout, tried in this order for every run): Google Cloud, AWS, ECMWF. The AWS bucket answers
 "503 SlowDown" to whole address ranges (GitHub runners included) for hours, and data.ecmwf.int throttles too: a
@@ -89,7 +95,7 @@ MIRRORS = ("https://storage.googleapis.com/ecmwf-open-data",  # no throttling se
 def build(product: str, out: Path, max_step: int, members: int | None = None, known: str = "") -> Path | None:
     from . import ecmwf_fetch
     cfg = CFG["datasets"]["ecmwf_open"]["products"][product]
-    cycles = (0, 12) if product == "aifs_ens" else (0, 6, 12, 18)
+    cycles = (0, 12) if product in ("aifs_ens", "oper") else (0, 6, 12, 18)
     found = latest_run(product, pd.Timestamp.now("UTC").tz_localize(None), max_step, cycles)
     if found is None:
         print(f"{product}: no complete run in the last cycles", flush=True)
@@ -99,14 +105,14 @@ def build(product: str, out: Path, max_step: int, members: int | None = None, kn
     if known and f"{init:%Y%m%d%H}" <= known:
         print(f"{product}: no new run (newest complete {init:%Y-%m-%d %H}z already published)", flush=True)
         return None
-    tag = "aifsens" if product == "aifs_ens" else "aifs"
+    tag = {"aifs_ens": "aifsens", "oper": "hres"}.get(product, "aifs")
     res = cfg["res"]
     name = f"ecmwf_{tag}_live_uv10_{'0p25' if res == 0.25 else '0p5'}_{init:%Y%m%d%H}.nc"
     f = out / name
     if f.exists():
         return f
     t0 = time.time()
-    steps = list(range(0, max_step + 1, 6))
+    steps = list(range(0, max_step + 1, 3 if product == "oper" else 6))
     ds, err = None, None
     for base in mirrors:  # a mirror that starts throttling during the download: the next one
         ecmwf_fetch.BASE = base
@@ -132,21 +138,26 @@ def build(product: str, out: Path, max_step: int, members: int | None = None, kn
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="live")
-    ap.add_argument("--max-step", type=int, default=240)
+    ap.add_argument("--product", choices=("aifs", "hres"), default="aifs",
+                    help="aifs: AIFS 6-hourly (and AIFS-ENS with --ens); hres: IFS HRES 00/12 UTC, 3-hourly")
+    ap.add_argument("--max-step", type=int, default=None, help="last lead (h): default 240 (aifs), 72 (hres)")
     ap.add_argument("--ens", action="store_true")
     ap.add_argument("--members", type=int, default=50)
     ap.add_argument("--lat-min", type=float, default=5.0, help="south edge (HORIZON NA+ zone: trade winds from 5N)")
-    ap.add_argument("--known-init", default="", help="YYYYMMDDHH of the AIFS run already published: stop if no newer one")
+    ap.add_argument("--known-init", default="", help="YYYYMMDDHH of the run already published: stop if no newer one")
     a = ap.parse_args()
+    if a.max_step is None:
+        a.max_step = 72 if a.product == "hres" else 240
     BOX["lat_min"] = a.lat_min  # in place: cut_box / target_grid read this dict
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     meta = {"generated_utc": pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")}
-    for prod in ("aifs",) + (("aifs_ens",) if a.ens else ()):
-        f = build(prod, out, a.max_step, a.members, a.known_init if prod == "aifs" else "")
+    prods = ("oper",) if a.product == "hres" else ("aifs",) + (("aifs_ens",) if a.ens else ())
+    for prod in prods:
+        f = build(prod, out, a.max_step, a.members, a.known_init if prod in ("aifs", "oper") else "")
         if f is not None:
             with xr.open_dataset(f) as d:
-                meta[prod] = {"file": f.name, "init": str(d["init"].values[0])[:16] + "Z", "source": d.attrs.get("source"),
+                meta["hres" if prod == "oper" else prod] = {"file": f.name, "init": str(d["init"].values[0])[:16] + "Z", "source": d.attrs.get("source"),
                               "leads_h": [int(d["lead"].values[0]), int(d["lead"].values[-1])],
                               "box": [float(d["lon"].min()), float(d["lon"].max()),
                                       float(d["lat"].min()), float(d["lat"].max())]}

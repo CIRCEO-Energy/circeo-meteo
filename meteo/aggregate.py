@@ -63,15 +63,21 @@ def fetch_day(product: str, day: pd.Timestamp, tmp: Path) -> list[Path]:
 
 
 def merge_into(monthly: Path, new: Path) -> None:
-    parts = [xr.open_dataset(new).load()]
+    """Add the inits of ``new`` to ``monthly``, streaming one init at a time.
+
+    A monthly file decodes to ~4 GB by the end of the month; loading and concatenating it in
+    memory exceeded the runner memory (daily runs of 23 and 24 Dec 2026 killed). Dask chunks of
+    one init keep the peak to a few hundred MB; write_nc writes beside and renames.
+    """
+    parts = [xr.open_dataset(new, chunks={"init": 1})]
     if monthly.exists():
-        parts.insert(0, xr.open_dataset(monthly).load())
+        parts.insert(0, xr.open_dataset(monthly, chunks={"init": 1}))
     ds = xr.concat(parts, "init", join="outer")
     _, keep = np.unique(ds["init"].values, return_index=True)
     ds = ds.isel(init=np.sort(keep)).sortby("init")
+    write_nc(ds, monthly, {**ds.attrs, "aggregated": pd.Timestamp.utcnow().isoformat()})
     for p in parts:
         p.close()
-    write_nc(ds, monthly, {**ds.attrs, "aggregated": pd.Timestamp.utcnow().isoformat()})
 
 
 def main():
